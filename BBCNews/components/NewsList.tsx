@@ -1,78 +1,88 @@
+import { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
+  Pressable,
   RefreshControl,
   StyleSheet,
   Text,
   View,
 } from "react-native";
-import { useEffect, useState } from "react";
 import { Tabs } from "expo-router";
 import NewsCard from "./NewsCard";
+import type { Feed } from "@/types/feed";
+
+// BBC feeds are XML; rss2json returns them as JSON and works around CORS on web
+const RSS2JSON = "https://api.rss2json.com/v1/api.json";
 
 type Props = {
-  xmlUrl: string;
-  xmlHeaderTitle?: boolean;
+  feedUrl: string;
 };
 
-export default function NewsList({ xmlUrl, xmlHeaderTitle = true }: Props) {
-  const [xmlData, setXmlData] = useState<any | null>(null);
-  const [refreshing, setRefreshing] = useState<boolean>(false);
+export default function NewsList({ feedUrl }: Props) {
+  const [feed, setFeed] = useState<Feed | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
 
-  const getXMLData = async () => {
+  const loadFeed = useCallback(async () => {
+    const params = new URLSearchParams({ rss_url: feedUrl });
+    const apiKey = process.env.EXPO_PUBLIC_RSS2JSON_API_KEY;
+    if (apiKey) params.set("api_key", apiKey);
+
     try {
-      const response = await fetch(
-        `https://api.rss2json.com/v1/api.json?rss_url=${xmlUrl}&api_key=${process.env.EXPO_PUBLIC_RSS2JSON_API_KEY}`
-      );
-      const jsonData = await response.json();
-      if (jsonData) {
-        setXmlData(jsonData);
-      }
+      const response = await fetch(`${RSS2JSON}?${params}`);
+      const data: Feed = await response.json();
+      if (data.status !== "ok") throw new Error(data.message);
+      setFeed(data);
+      setFailed(false);
     } catch (error) {
-      console.error(error);
-    } finally {
-      // console.log("Done!");
+      console.warn(error);
+      setFailed(true);
     }
-  };
+  }, [feedUrl]);
 
   useEffect(() => {
-    getXMLData();
-  }, []);
+    loadFeed();
+  }, [loadFeed]);
 
-  const onRefresh = () => {
+  const onRefresh = async () => {
     setRefreshing(true);
-    // Perform the data fetching or refreshing action here
-    getXMLData();
-    // Once the action is complete, set refreshing to false
-    setTimeout(() => {
-      setRefreshing(false);
-    }, 2000);
+    await loadFeed();
+    setRefreshing(false);
   };
+
+  if (!feed) {
+    return (
+      <View style={styles.loadContainer}>
+        {failed ? (
+          <>
+            <Text>The news couldn't be loaded.</Text>
+            <Pressable onPress={loadFeed} style={styles.retryButton}>
+              <Text style={styles.retryText}>Try again</Text>
+            </Pressable>
+          </>
+        ) : (
+          <>
+            <ActivityIndicator />
+            <Text style={styles.loadText}>Loading news...</Text>
+          </>
+        )}
+      </View>
+    );
+  }
 
   return (
     <>
-      {xmlData ? (
-        <>
-          {xmlHeaderTitle && (
-            <Tabs.Screen options={{ headerTitle: xmlData.feed.description }} />
-          )}
-
-          <FlatList
-            data={xmlData.items}
-            keyExtractor={(item, index) => index.toString()}
-            renderItem={({ item }) => <NewsCard item={item} />}
-            refreshControl={
-              <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-            }
-            style={styles.flatList}
-          />
-        </>
-      ) : (
-        <View style={styles.loadContainer}>
-          <ActivityIndicator />
-          <Text style={styles.loadText}>loading data...</Text>
-        </View>
-      )}
+      <Tabs.Screen options={{ headerTitle: feed.feed.description }} />
+      <FlatList
+        data={feed.items}
+        keyExtractor={(item) => item.guid || item.link}
+        renderItem={({ item }) => <NewsCard item={item} />}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+        }
+        style={styles.flatList}
+      />
     </>
   );
 }
@@ -88,5 +98,15 @@ const styles = StyleSheet.create({
   },
   loadText: {
     marginTop: 10,
+  },
+  retryButton: {
+    backgroundColor: "#B80200",
+    borderRadius: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    marginTop: 10,
+  },
+  retryText: {
+    color: "white",
   },
 });

@@ -1,5 +1,5 @@
 import NewsList from "@/components/NewsList";
 
 export default function Health() {
-  return <NewsList xmlUrl="https://feeds.bbci.co.uk/news/health/rss.xml" />;
+  return <NewsList feedUrl="https://feeds.bbci.co.uk/news/health/rss.xml" />;
 }

@@ -1,8 +1,7 @@
-import { useState } from "react";
-import SubStackScreen from "@/components/SubStackScreen";
 import SubNavigations from "@/components/SubNavigations";
+import SubStackScreen from "@/components/SubStackScreen";
 
-const navigations = [
+const sections = [
   "Home",
   "UK",
   "Africa",
@@ -14,21 +13,10 @@ const navigations = [
 ];
 
 export default function NewsLayout() {
-  const [urlId, setUrlId] = useState(0);
-
-  const onPress = (id: number) => {
-    setUrlId(id);
-  };
-
   return (
     <>
-      <SubNavigations
-        navigations={navigations}
-        bgcolor="#EB0101"
-        urlId={urlId}
-        onPress={onPress}
-      />
-      <SubStackScreen navigations={navigations} />
+      <SubNavigations sections={sections} backgroundColor="#EB0101" />
+      <SubStackScreen sections={sections} />
     </>
   );
 }

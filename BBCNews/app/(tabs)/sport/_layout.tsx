@@ -1,8 +1,7 @@
-import { useState } from "react";
-import SubStackScreen from "@/components/SubStackScreen";
 import SubNavigations from "@/components/SubNavigations";
+import SubStackScreen from "@/components/SubStackScreen";
 
-const navigations = [
+const sections = [
   "Home",
   "Athletics",
   "Boxing",
@@ -13,21 +12,10 @@ const navigations = [
 ];
 
 export default function SportLayout() {
-  const [urlId, setUrlId] = useState(0);
-
-  const onPress = (id: number) => {
-    setUrlId(id);
-  };
-
   return (
     <>
-      <SubNavigations
-        navigations={navigations}
-        bgcolor="#FFD230"
-        urlId={urlId}
-        onPress={onPress}
-      />
-      <SubStackScreen navigations={navigations} />
+      <SubNavigations sections={sections} backgroundColor="#FFD230" />
+      <SubStackScreen sections={sections} />
     </>
   );
 }

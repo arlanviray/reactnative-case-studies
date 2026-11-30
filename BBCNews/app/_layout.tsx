@@ -1,28 +1,19 @@
-import { StatusBar, StyleSheet } from "react-native";
+import { StatusBar } from "react-native";
 import { Stack } from "expo-router";
-import { getOrientation, getLandscapeMessage } from "@/helpers/GetOrientation";
+import { LandscapeMessage, useIsPortrait } from "@/helpers/orientation";
 
 export default function RootLayout() {
+  const isPortrait = useIsPortrait();
+
+  if (!isPortrait) return <LandscapeMessage />;
+
   return (
     <>
-      {getOrientation() === "PORTRAIT" ? (
-        <>
-          <StatusBar barStyle={"light-content"} />
-          <Stack>
-            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-            <Stack.Screen name="+not-found" />
-          </Stack>
-        </>
-      ) : (
-        getLandscapeMessage()
-      )}
+      <StatusBar barStyle="light-content" />
+      <Stack>
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="+not-found" />
+      </Stack>
     </>
   );
 }
-
-const styles = StyleSheet.create({
-  safeAreaView: {
-    flex: 1,
-    backgroundColor: "white",
-  },
-});
