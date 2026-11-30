@@ -8,7 +8,7 @@ import {
 import { DrawerActions } from "@react-navigation/native";
 import { useNavigation } from "expo-router";
 
-export default function index() {
+export default function Home() {
   const navigation = useNavigation();
 
   return (

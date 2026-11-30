@@ -1,173 +1,105 @@
-import { useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { View, Text, StyleSheet, Pressable } from "react-native";
-import { useNavigation } from "expo-router";
+import { useFocusEffect } from "expo-router";
 import FontAwesome6 from "@expo/vector-icons/FontAwesome6";
 import ColorVariations, {
   ColorCorrectPos,
-  ColorWrongPos,
   MaxGames,
   MaxPins,
 } from "@/data/dataMastermind";
-import ColorPicker from "./components/ColorPicker";
-import ModalDisplay from "./components/ModalDisplay";
+import { randomCode, scoreGuess } from "@/helpers/mastermind";
+import ColorPicker from "@/components/mastermind/ColorPicker";
+import ModalDisplay from "@/components/mastermind/ModalDisplay";
 
 const colorGray = "#A0A1A0";
 const colorLightGray = "#DCDCDC";
 const colorLightBlue = "#E4EFFF";
 
-export default function index() {
-  const navigation = useNavigation();
+type Row = { guesses: (string | null)[]; feedback: string[] };
 
-  // Computer
+const emptyBoard = (): Row[] =>
+  Array.from({ length: MaxGames }, () => ({
+    guesses: Array(MaxPins).fill(null),
+    feedback: [],
+  }));
+
+export default function Mastermind() {
+  // the computer's secret code
   const [codeMaker, setCodeMaker] = useState<string[]>([]);
-  // Human
-  const [codeBreaker, setCodeBreaker] = useState<any[]>([]);
-  //
-  const [rowGuessId, setRowGuessId] = useState<number>(0);
+  // the player's guesses, one row per turn
+  const [codeBreaker, setCodeBreaker] = useState<Row[]>([]);
+  const [rowGuessId, setRowGuessId] = useState(0);
   const [colGuessId, setColGuessId] = useState<number | null>(null);
-  const [checkGuess, setCheckGuess] = useState<boolean>(false);
-  const [showColorPicker, setShowColorPicker] = useState<boolean>(false);
-  const [gameOver, setGameOver] = useState<boolean>(false);
-  const [statusWon, setStatusWon] = useState<boolean>(false);
-  const [modalVisible, setModalVisible] = useState<boolean>(false);
+  const [showColorPicker, setShowColorPicker] = useState(false);
+  const [gameOver, setGameOver] = useState(false);
+  const [statusWon, setStatusWon] = useState(false);
+  const [modalVisible, setModalVisible] = useState(false);
+
+  // show the Check button once every pin in the current row has a colour
+  const currentRow = codeBreaker[rowGuessId];
+  const canCheck =
+    !gameOver && currentRow !== undefined && !currentRow.guesses.includes(null);
+
+  const onPinPress = (colIndex: number) => {
+    setShowColorPicker(!(showColorPicker && colGuessId === colIndex));
+    setColGuessId(colIndex);
+  };
 
   const onColorPicked = (color: string) => {
-    // console.log(color);
-    setCodeBreaker((prevState) =>
-      prevState.map((rowItem: any, rowIndex: any) =>
+    setCodeBreaker((rows) =>
+      rows.map((row, rowIndex) =>
         rowIndex === rowGuessId
           ? {
-              ...rowItem,
-              guesses: rowItem.guesses.map((arrVal: any, colIndex: number) =>
-                colIndex === colGuessId ? color : arrVal
+              ...row,
+              guesses: row.guesses.map((guess, colIndex) =>
+                colIndex === colGuessId ? color : guess
               ),
             }
-          : rowItem
+          : row
       )
     );
-
     setShowColorPicker(false);
   };
 
   const onClickCheck = () => {
-    const codeMakerCopy = [...codeMaker];
-    const codeBreakerGuessesCopy = [...codeBreaker[rowGuessId].guesses];
-    const feedback: string[] = [];
-    const remArrayFromIndex: number[] = [];
-
-    // feedback with black (correct color and position)
-    codeMakerCopy.map((color, index) => {
-      if (color === codeBreakerGuessesCopy[index]) {
-        feedback.push(ColorCorrectPos);
-        remArrayFromIndex.push(index);
-      }
-    });
-
-    // console.log("OLD Array", codeMakerCopy, codeBreakerGuessesCopy);
-
-    // reverse to avoid removal of array (codeMakerCopy | codeBreakerGuessesCopy)
-    // missing at the beginning when runs again
-    remArrayFromIndex.reverse().map((remIndex) => {
-      codeMakerCopy.splice(remIndex, 1);
-      codeBreakerGuessesCopy.splice(remIndex, 1);
-    });
-
-    // feedback with white (correct color but not position)
-    codeMakerCopy.map(
-      (color, index) =>
-        codeBreakerGuessesCopy.includes(color) && feedback.push(ColorWrongPos)
+    const feedback = scoreGuess(codeMaker, currentRow.guesses as string[]);
+    setCodeBreaker((rows) =>
+      rows.map((row, rowIndex) =>
+        rowIndex === rowGuessId ? { ...row, feedback } : row
+      )
     );
 
-    // console.log("NEW Array", codeMakerCopy, codeBreakerGuessesCopy);
-    // console.log("feedback", feedback);
-
-    // insert feedback into array object
-    codeBreaker[rowGuessId].feedback = feedback;
-
-    // GAME OVER possible rules
-    const feedbackCorrect =
-      feedback.length === MaxPins && !feedback.includes(ColorWrongPos);
-    if (rowGuessId === MaxGames || feedbackCorrect) {
-      if (feedbackCorrect) {
-        setStatusWon(true);
-      }
+    const won =
+      feedback.length === MaxPins &&
+      feedback.every((pin) => pin === ColorCorrectPos);
+    // rows are numbered from 0, so the last turn is MaxGames - 1
+    if (won || rowGuessId === MaxGames - 1) {
+      setStatusWon(won);
       setGameOver(true);
       setModalVisible(true);
     } else {
-      setRowGuessId((prevState) => prevState + 1);
+      setRowGuessId((row) => row + 1);
     }
-
     setColGuessId(null);
-    setCheckGuess(false);
   };
 
-  const setCodeMakerPattern = () => {
-    const colors: string[] = [];
-    // duplicate array 4 times for possibilty of having the same colors
-    Array.from(Array(MaxPins)).map((_, index) =>
-      colors.push(...ColorVariations)
-    );
-    // randomise value
-    colors.sort(() => Math.random() - 0.5);
-    // pick the first 4 items in array
-    const chosenColors = colors.slice(0, MaxPins);
-
-    setCodeMaker(chosenColors);
-  };
-
-  const setCodeBreakerInitValue = () => {
-    // add 4 items with null value in array of guesses
-    const objVal = { guesses: Array(MaxPins).fill(null), feedback: [] };
-
-    const arrValue: any[] = [];
-    Array.from(Array(MaxGames)).map((_, index) => arrValue.push(objVal));
-
-    setCodeBreaker(arrValue);
-  };
-
-  const newGame = () => {
-    setCodeMakerPattern();
-    setCodeBreakerInitValue();
+  const newGame = useCallback(() => {
+    setCodeMaker(randomCode());
+    setCodeBreaker(emptyBoard());
     setRowGuessId(0);
     setColGuessId(null);
-    setCheckGuess(false);
     setShowColorPicker(false);
     setGameOver(false);
     setStatusWon(false);
-  };
-
-  const onClickRules = () => {
-    setModalVisible(true);
-  };
+  }, []);
 
   const onModalClose = () => {
     setModalVisible(false);
-    if (gameOver) {
-      newGame();
-    }
+    if (gameOver) newGame();
   };
 
-  // init game
-  // always restart the game when navigating from one drawer to another
-  useEffect(() => {
-    const unsubscribe = navigation.addListener("focus", () => {
-      console.log("Init Mastermind");
-      newGame();
-    });
-    // return the function to unsubscribe from the event so it gets removed on unmount
-    return unsubscribe;
-  }, [navigation]);
-
-  // display check button as when 4 guesses are made
-  useEffect(() => {
-    // check array object if exist or not
-    if (!codeBreaker[rowGuessId]) return;
-    // check for null in array if not show button
-    if (!codeBreaker[rowGuessId].guesses.includes(null)) setCheckGuess(true);
-  }, [codeBreaker]);
-
-  // console.log("codeMaker:", codeMaker);
-  // console.log("codeBreaker:", codeBreaker);
+  // start a new game whenever the screen is opened from the drawer
+  useFocusEffect(newGame);
 
   return (
     <View style={styles.container}>
@@ -210,7 +142,7 @@ export default function index() {
           <View style={styles.feedbackContainer}>
             <View style={styles.feedbackWrapper}></View>
             <Pressable
-              onPress={onClickRules}
+              onPress={() => setModalVisible(true)}
               style={[
                 button.default,
                 button.rules,
@@ -225,7 +157,7 @@ export default function index() {
         <View style={{ flexDirection: "column-reverse" }}>
           {codeBreaker.map((item, itemRowIndex) => {
             const rowCounter = itemRowIndex + 1;
-            const activeButton = itemRowIndex === rowGuessId ? false : true;
+            const disabled = gameOver || itemRowIndex !== rowGuessId;
             const activeOpacity = {
               opacity: rowGuessId >= itemRowIndex ? 1 : 0.2,
             };
@@ -243,48 +175,38 @@ export default function index() {
 
                 <View style={styles.guessesContainer}>
                   <View style={[styles.guessesWrapper, activeOpacity]}>
-                    {item.guesses.map(
-                      (guessColor: string, guessColIndex: number) => (
-                        <View key={guessColIndex}>
-                          <Pressable
-                            disabled={activeButton}
-                            onPress={() => {
-                              setRowGuessId(itemRowIndex);
-                              setColGuessId(guessColIndex);
-                              setShowColorPicker(
-                                showColorPicker &&
-                                  rowGuessId === itemRowIndex &&
-                                  colGuessId === guessColIndex
-                                  ? false
-                                  : true
-                              );
-                            }}
-                          >
-                            <View
-                              style={[
-                                styles.guessesPin,
-                                { backgroundColor: guessColor },
-                              ]}
-                            ></View>
-                          </Pressable>
+                    {item.guesses.map((guessColor, guessColIndex) => (
+                      <View key={guessColIndex}>
+                        <Pressable
+                          disabled={disabled}
+                          onPress={() => onPinPress(guessColIndex)}
+                        >
+                          <View
+                            style={[
+                              styles.guessesPin,
+                              guessColor
+                                ? { backgroundColor: guessColor }
+                                : null,
+                            ]}
+                          ></View>
+                        </Pressable>
 
-                          {showColorPicker &&
-                            rowGuessId === itemRowIndex &&
-                            colGuessId === guessColIndex && (
-                              <ColorPicker
-                                colorVariations={ColorVariations}
-                                onColorPicked={onColorPicked}
-                              />
-                            )}
-                        </View>
-                      )
-                    )}
+                        {showColorPicker &&
+                          rowGuessId === itemRowIndex &&
+                          colGuessId === guessColIndex && (
+                            <ColorPicker
+                              colorVariations={ColorVariations}
+                              onColorPicked={onColorPicked}
+                            />
+                          )}
+                      </View>
+                    ))}
                   </View>
                 </View>
 
                 <View style={styles.feedbackContainer}>
                   <View style={styles.feedbackWrapper}>
-                    {Array.from(Array(MaxPins)).map((_, index) => (
+                    {Array.from({ length: MaxPins }, (_, index) => (
                       <View
                         key={index}
                         style={[
@@ -297,7 +219,7 @@ export default function index() {
                     ))}
                   </View>
 
-                  {checkGuess && rowGuessId === itemRowIndex && (
+                  {canCheck && rowGuessId === itemRowIndex && (
                     <Pressable onPress={onClickCheck} style={button.default}>
                       <Text style={button.text}>Check</Text>
                     </Pressable>

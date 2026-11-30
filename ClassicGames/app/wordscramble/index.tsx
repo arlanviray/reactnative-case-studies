@@ -1,17 +1,10 @@
-import { useEffect, useState } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  TextInput,
-  Pressable,
-  Alert,
-  Platform,
-} from "react-native";
+import { useCallback, useEffect, useState } from "react";
+import { View, Text, StyleSheet, TextInput, Pressable } from "react-native";
 import { useIsFocused } from "@react-navigation/native";
-import { useNavigation } from "expo-router";
+import { useFocusEffect } from "expo-router";
 import FontAwesome5 from "@expo/vector-icons/FontAwesome5";
-import { setItem, getItem } from "@/helpers/AsyncStorage";
+import { setItem, getItem } from "@/helpers/storage";
+import { randomItem, shuffle } from "@/helpers/random";
 import DATA, { AsyncStorageKey } from "@/data/dataWordScramble";
 
 const colorRed = "#FF0100";
@@ -19,133 +12,109 @@ const colorBlue = "#155CA3";
 const colorLightBlue = "#E4EFFF";
 const colorGreen = "#3FA128";
 
-export default function index() {
-  const navigation = useNavigation();
+const timeLimit = 60;
+
+/** Shuffles the letters, making sure the result isn't the word itself */
+const scrambleWordLetters = (word: string) => {
+  if (new Set(word).size < 2) return word;
+  let scrambled = word;
+  while (scrambled === word) scrambled = shuffle([...word]).join("");
+  return scrambled;
+};
+
+export default function WordScramble() {
   const isFocused = useIsFocused();
 
-  const timeLimit = 60;
-  const [scrambleWord, setScrambleWord] = useState<string>("");
-  const [dataValue, setDataValue] = useState<any>([]);
-  const [inputValue, setInputValue] = useState<string>("");
-  const [countdownTimer, setCountdownTimer] = useState<number>(timeLimit);
-  const [showHint, setShowHint] = useState<boolean>(false);
-  const [scores, setScores] = useState<number>(0);
-  const [message, setMessage] = useState<string>("");
-  const [gameOver, setGameOver] = useState<boolean>(false);
-  const [hasBestScores, setHasBestScores] = useState<boolean>(false);
-  const [bestScoresValue, setBestScoresValue] = useState<number>(0);
+  const [scrambleWord, setScrambleWord] = useState("");
+  const [dataValue, setDataValue] = useState(DATA[0]);
+  const [inputValue, setInputValue] = useState("");
+  const [countdownTimer, setCountdownTimer] = useState(timeLimit);
+  const [showHint, setShowHint] = useState(false);
+  const [scores, setScores] = useState(0);
+  const [message, setMessage] = useState("");
+  const [gameOver, setGameOver] = useState(false);
+  const [hasBestScores, setHasBestScores] = useState(false);
+  const [bestScoresValue, setBestScoresValue] = useState(0);
 
-  const scrambleWordLetters = (word: string) => {
-    const characters = word.split("");
-    characters.sort(() => 0.5 - Math.random());
-    const results = characters.join("");
-    return results;
-  };
+  const nextWord = useCallback(() => {
+    const data = randomItem(DATA);
+    setScrambleWord(scrambleWordLetters(data.word));
+    setDataValue(data);
+    setShowHint(false);
+  }, []);
 
-  const getRandomData = () => {
-    const randIndex = Math.floor(Math.random() * DATA.length);
-    const randData = DATA[randIndex];
-    setScrambleWord(scrambleWordLetters(randData.word));
-    setDataValue(randData);
-  };
-
-  const setAlertMessage = (message: string) => {
-    if (Platform.OS === "web") {
-      alert(message);
-    } else {
-      Alert.alert(message, "", [
-        { text: "OK", onPress: () => console.log("OK Pressed") },
-      ]);
-    }
-  };
-
-  const newGame = () => {
-    getRandomData();
+  const newGame = useCallback(() => {
+    nextWord();
     setInputValue("");
     setCountdownTimer(timeLimit);
-    setShowHint(false);
     setMessage("");
     setScores(0);
     setGameOver(false);
     setHasBestScores(false);
-  };
+  }, [nextWord]);
 
   const onReshuffle = () => {
     setScrambleWord(scrambleWordLetters(dataValue.word));
   };
 
   const onCheckAnswer = () => {
-    if (inputValue === "") {
+    const answer = inputValue.toLowerCase().trim();
+    if (answer === "") {
       setMessage("Field cannot be empty.");
+    } else if (answer === dataValue.word) {
+      nextWord();
+      setScores((prev) => prev + 1);
+      setMessage("Correct!");
     } else {
-      if (dataValue.word === inputValue.toLocaleLowerCase().trim()) {
-        getRandomData();
-        setInputValue("");
-        setShowHint(false);
-        setScores((prevState) => prevState + 1);
-        setMessage("Correct!");
-      } else {
-        setMessage("Incorrect!");
-      }
+      setMessage("Incorrect!");
     }
+    setInputValue("");
   };
 
-  // init game
-  // always restart the game when navigating from one drawer to another
+  // start a new game whenever the screen is opened from the drawer
+  useFocusEffect(newGame);
+
+  // load the best score
   useEffect(() => {
-    const unsubscribe = navigation.addListener("focus", () => {
-      console.log("Init WordScramble");
-      newGame();
-    });
-    // return the function to unsubscribe from the event so it gets removed on unmount
-    return unsubscribe;
-  }, [navigation]);
+    getItem<number>(AsyncStorageKey).then((best) =>
+      setBestScoresValue(best ?? 0)
+    );
+  }, []);
 
-  // get value from storage
+  // count down while the game is on screen
   useEffect(() => {
-    const getItemFromStorage = async () => {
-      const storageValue = await getItem(AsyncStorageKey);
-      setBestScoresValue(storageValue ? storageValue : 0);
-    };
-    getItemFromStorage();
-  }, [hasBestScores]);
+    if (!isFocused || gameOver) return;
+    const interval = setInterval(() => {
+      setCountdownTimer((prev) => Math.max(prev - 1, 0));
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [isFocused, gameOver]);
 
-  // timer countdown
-  // game end
-  // storing best scores into storage
   useEffect(() => {
-    if (!isFocused) return; // stop once is not focus
-
-    if (countdownTimer === 0) {
-      setGameOver(true);
-
-      const setItemToStorage = async () => {
-        const hasBestScores = await getItem(AsyncStorageKey);
-
-        if (scores > Number(hasBestScores)) {
-          setHasBestScores(true);
-          await setItem(AsyncStorageKey, scores);
-        }
-      };
-      setItemToStorage();
-    } else {
-      const interval = setInterval(() => {
-        setCountdownTimer((prevState) => prevState - 1);
-      }, 1000);
-      return () => clearInterval(interval);
-    }
+    if (countdownTimer === 0) setGameOver(true);
   }, [countdownTimer]);
 
-  // remove message in 2 seconds if show
+  // when time runs out, save the score if it beats the best
   useEffect(() => {
-    setInputValue("");
-    const timeout = setTimeout(() => {
-      setMessage("");
-    }, 2000);
+    if (!gameOver) return;
+
+    const saveBestScore = async () => {
+      const best = (await getItem<number>(AsyncStorageKey)) ?? 0;
+      if (scores > best) {
+        await setItem(AsyncStorageKey, scores);
+        setBestScoresValue(scores);
+        setHasBestScores(true);
+      }
+    };
+    saveBestScore();
+  }, [gameOver, scores]);
+
+  // hide the message after 2 seconds
+  useEffect(() => {
+    if (!message) return;
+    const timeout = setTimeout(() => setMessage(""), 2000);
     return () => clearTimeout(timeout);
   }, [message]);
-
-  // console.log(dataValue);
 
   return (
     <View style={styles.container}>
@@ -252,7 +221,7 @@ export default function index() {
 
             <TextInput
               value={inputValue}
-              onChangeText={(inputText) => setInputValue(inputText)}
+              onChangeText={setInputValue}
               onSubmitEditing={onCheckAnswer}
               autoCapitalize="characters"
               autoComplete="off"
@@ -277,9 +246,7 @@ export default function index() {
               </Pressable>
             </View>
 
-            <Text style={[styles.center, styles.message]}>
-              {message && message}
-            </Text>
+            <Text style={[styles.center, styles.message]}>{message}</Text>
           </>
         )}
       </View>
