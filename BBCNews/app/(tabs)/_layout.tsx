@@ -1,5 +1,13 @@
+import type { ColorValue } from "react-native";
 import { Tabs } from "expo-router";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+
+type IconName = keyof typeof MaterialIcons.glyphMap;
+
+const tabIcon = (name: IconName) =>
+  function TabIcon({ color }: { color: ColorValue }) {
+    return <MaterialIcons name={name} size={24} color={color as string} />;
+  };
 
 export default function TabLayout() {
   return (
@@ -27,9 +35,7 @@ export default function TabLayout() {
           title: "News",
           headerTitle: "BBC News",
           headerShown: true,
-          tabBarIcon: ({ color }) => (
-            <MaterialIcons name="newspaper" size={24} color={color} />
-          ),
+          tabBarIcon: tabIcon("newspaper"),
         }}
       />
       <Tabs.Screen
@@ -37,9 +43,7 @@ export default function TabLayout() {
         options={{
           title: "Business",
           headerShown: true,
-          tabBarIcon: ({ color }) => (
-            <MaterialIcons name="business" size={24} color={color} />
-          ),
+          tabBarIcon: tabIcon("business"),
         }}
       />
       <Tabs.Screen
@@ -47,9 +51,7 @@ export default function TabLayout() {
         options={{
           title: "Tech",
           headerShown: true,
-          tabBarIcon: ({ color }) => (
-            <MaterialIcons name="biotech" size={24} color={color} />
-          ),
+          tabBarIcon: tabIcon("biotech"),
         }}
       />
       <Tabs.Screen
@@ -57,9 +59,7 @@ export default function TabLayout() {
         options={{
           title: "Health",
           headerShown: true,
-          tabBarIcon: ({ color }) => (
-            <MaterialIcons name="health-and-safety" size={24} color={color} />
-          ),
+          tabBarIcon: tabIcon("health-and-safety"),
         }}
       />
       <Tabs.Screen
@@ -67,9 +67,7 @@ export default function TabLayout() {
         options={{
           title: "Science",
           headerShown: true,
-          tabBarIcon: ({ color }) => (
-            <MaterialIcons name="science" size={24} color={color} />
-          ),
+          tabBarIcon: tabIcon("science"),
         }}
       />
       <Tabs.Screen
@@ -79,9 +77,7 @@ export default function TabLayout() {
           title: "Sport",
           headerTitle: "BBC Sport",
           headerShown: true,
-          tabBarIcon: ({ color }) => (
-            <MaterialIcons name="sports-football" size={24} color={color} />
-          ),
+          tabBarIcon: tabIcon("sports-football"),
         }}
       />
     </Tabs>

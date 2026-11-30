@@ -10,7 +10,7 @@ export default function ColorPicker({ colorVariations, onColorPicked }: Props) {
   return (
     <View style={styles.colorPickerContainer}>
       <View style={styles.colorPickerIcon}>
-        <AntDesign name="caretup" size={14} />
+        <AntDesign name="caret-up" size={14} />
       </View>
 
       <View style={styles.colorPickerItems}>

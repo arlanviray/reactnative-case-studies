@@ -40,4 +40,4 @@ Then open it in [Expo Go](https://expo.dev/go), an emulator or the browser.
 - `helpers/`: Mastermind scoring, shuffling, storage and the portrait-mode check
 - `__tests__/`: tests for the Mastermind scoring
 
-Built with Expo SDK 52, Expo Router, React Native Reanimated, React Native SVG and TypeScript.
+Built with Expo SDK 58, Expo Router, React 19, React Native Reanimated, React Native SVG and TypeScript.

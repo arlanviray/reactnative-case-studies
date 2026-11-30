@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { View, Text, StyleSheet, TextInput, Pressable } from "react-native";
-import { useIsFocused } from "@react-navigation/native";
-import { useFocusEffect } from "expo-router";
+import { useFocusEffect, useIsFocused } from "expo-router";
 import FontAwesome5 from "@expo/vector-icons/FontAwesome5";
 import { setItem, getItem } from "@/helpers/storage";
 import { randomItem, shuffle } from "@/helpers/random";
@@ -32,9 +31,9 @@ export default function WordScramble() {
   const [showHint, setShowHint] = useState(false);
   const [scores, setScores] = useState(0);
   const [message, setMessage] = useState("");
-  const [gameOver, setGameOver] = useState(false);
   const [hasBestScores, setHasBestScores] = useState(false);
   const [bestScoresValue, setBestScoresValue] = useState(0);
+  const gameOver = countdownTimer === 0;
 
   const nextWord = useCallback(() => {
     const data = randomItem(DATA);
@@ -49,7 +48,6 @@ export default function WordScramble() {
     setCountdownTimer(timeLimit);
     setMessage("");
     setScores(0);
-    setGameOver(false);
     setHasBestScores(false);
   }, [nextWord]);
 
@@ -89,10 +87,6 @@ export default function WordScramble() {
     }, 1000);
     return () => clearInterval(interval);
   }, [isFocused, gameOver]);
-
-  useEffect(() => {
-    if (countdownTimer === 0) setGameOver(true);
-  }, [countdownTimer]);
 
   // when time runs out, save the score if it beats the best
   useEffect(() => {

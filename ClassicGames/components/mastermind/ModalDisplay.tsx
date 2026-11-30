@@ -45,7 +45,7 @@ export default function ModalDisplay({
           <View style={styles.header}>
             <Text style={[styles.title, styles.colorWhite]}>Game Rules</Text>
             <Pressable onPress={closeModal}>
-              <AntDesign name="closecircleo" color="#FFF" size={30} />
+              <AntDesign name="close-circle" color="#FFF" size={30} />
             </Pressable>
           </View>
 

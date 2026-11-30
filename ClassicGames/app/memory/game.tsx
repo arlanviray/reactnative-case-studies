@@ -34,16 +34,16 @@ export default function MemoryGame() {
   const [moveWon, setMoveWon] = useState(0);
   const [moves, setMoves] = useState(0);
   const [newRecord, setNewRecord] = useState(false);
-  const dealTimer = useRef<ReturnType<typeof setTimeout>>();
+  const dealTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const flipBackTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   // only let the board scroll when it's taller than the screen
   const { height } = useWindowDimensions();
   const [contentHeight, setContentHeight] = useState(0);
   const scrollEnabled = contentHeight > height;
 
-  const newGame = useCallback(() => {
-    // clear the board first, so every card is dealt face down
-    setCardsArray([]);
+  // deal after a second, so every card starts face down
+  const scheduleDeal = useCallback(() => {
     clearTimeout(dealTimer.current);
     dealTimer.current = setTimeout(() => {
       const picked = shuffle(DATA).slice(0, tiles);
@@ -63,46 +63,50 @@ export default function MemoryGame() {
   }, [tiles]);
 
   useEffect(() => {
-    newGame();
-    return () => clearTimeout(dealTimer.current);
-  }, [newGame]);
+    scheduleDeal();
+    return () => {
+      clearTimeout(dealTimer.current);
+      clearTimeout(flipBackTimer.current);
+    };
+  }, [scheduleDeal]);
 
-  const onSelectedCards = (card: MemoryCard) => {
-    // ignore cards that are already face up
-    if (card.matched || card.id === firstCard?.id) return;
-
-    if (firstCard) {
-      setSecondCard(card);
-    } else {
-      setFirstCard(card);
-    }
+  const newGame = () => {
+    setCardsArray([]);
+    scheduleDeal();
   };
 
-  const removeSelection = useCallback(() => {
+  const endTurn = () => {
     setFirstCard(null);
     setSecondCard(null);
     setStopFlip(false);
     setMoves((prev) => prev + 1);
-  }, []);
+  };
 
-  // with two cards face up, keep them if they match, otherwise turn them back
-  useEffect(() => {
-    if (!firstCard || !secondCard) return;
+  // keep a matching pair face up, otherwise turn both cards back after a second
+  const onSelectedCards = (card: MemoryCard) => {
+    // ignore cards that are already face up
+    if (stopFlip || card.matched || card.id === firstCard?.id) return;
+
+    if (!firstCard) {
+      setFirstCard(card);
+      return;
+    }
+
+    setSecondCard(card);
     setStopFlip(true);
 
-    if (firstCard.name === secondCard.name) {
+    if (firstCard.name === card.name) {
       setCardsArray((cards) =>
-        cards.map((card) =>
-          card.name === firstCard.name ? { ...card, matched: true } : card
+        cards.map((item) =>
+          item.name === card.name ? { ...item, matched: true } : item
         )
       );
       setMoveWon((prev) => prev + 1);
-      removeSelection();
+      endTurn();
     } else {
-      const timer = setTimeout(removeSelection, 1000);
-      return () => clearTimeout(timer);
+      flipBackTimer.current = setTimeout(endTurn, 1000);
     }
-  }, [firstCard, secondCard, removeSelection]);
+  };
 
   // when the board is cleared, save the moves if they beat the level's best
   useEffect(() => {
