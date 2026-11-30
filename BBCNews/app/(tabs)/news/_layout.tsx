@@ -1,16 +1,6 @@
 import SubNavigations from "@/components/SubNavigations";
 import SubStackScreen from "@/components/SubStackScreen";
-
-const sections = [
-  "Home",
-  "UK",
-  "Africa",
-  "Asia",
-  "Australia",
-  "Latin America",
-  "Middle East",
-  "US & Canada",
-];
+import { newsSections as sections } from "@/data/sections";
 
 export default function NewsLayout() {
   return (

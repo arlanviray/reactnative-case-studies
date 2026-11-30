@@ -1,15 +1,6 @@
 import SubNavigations from "@/components/SubNavigations";
 import SubStackScreen from "@/components/SubStackScreen";
-
-const sections = [
-  "Home",
-  "Athletics",
-  "Boxing",
-  "Football",
-  "Rugby",
-  "Swimming",
-  "Tennis",
-];
+import { sportSections as sections } from "@/data/sections";
 
 export default function SportLayout() {
   return (

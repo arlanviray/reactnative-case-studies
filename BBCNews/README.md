@@ -28,17 +28,21 @@ EXPO_PUBLIC_RSS2JSON_API_KEY=your-key
 
 ## Scripts
 
-| Command | What it does |
-| --- | --- |
-| `npm start` | Starts the Expo dev server |
-| `npm run lint` | Lints with Expo's ESLint config |
-| `npm run typecheck` | Type-checks with TypeScript |
+| Command             | What it does                                          |
+| ------------------- | ----------------------------------------------------- |
+| `npm start`         | Starts the Expo dev server                            |
+| `npm test`          | Runs the Jest tests (feed loading and section routes) |
+| `npm run lint`      | Lints with Expo's ESLint config                       |
+| `npm run typecheck` | Type-checks with TypeScript                           |
+| `npm run format`    | Formats with Prettier                                 |
 
 ## Project layout
 
 - `app/`: screens, using Expo Router's file-based routing. Each section is a small file that passes its feed URL to `NewsList`.
 - `components/`: the news list and card, and the section navigation for News and Sport
-- `helpers/`: portrait-mode check and route names
+- `data/`: the section names for the News and Sport tabs
+- `helpers/`: feed loading, the portrait-mode check and route names
 - `types/`: the shape of the rss2json response
+- `__tests__/`: tests for feed loading and section routes
 
 Built with Expo SDK 52, Expo Router, React Native and TypeScript.

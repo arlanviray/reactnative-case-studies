@@ -24,12 +24,13 @@ Then open it in [Expo Go](https://expo.dev/go), an emulator or the browser.
 
 ## Scripts
 
-| Command | What it does |
-| --- | --- |
-| `npm start` | Starts the Expo dev server |
-| `npm test` | Runs the Jest tests (Mastermind scoring) |
-| `npm run lint` | Lints with Expo's ESLint config |
-| `npm run typecheck` | Type-checks with TypeScript |
+| Command             | What it does                             |
+| ------------------- | ---------------------------------------- |
+| `npm start`         | Starts the Expo dev server               |
+| `npm test`          | Runs the Jest tests (Mastermind scoring) |
+| `npm run lint`      | Lints with Expo's ESLint config          |
+| `npm run typecheck` | Type-checks with TypeScript              |
+| `npm run format`    | Formats with Prettier                    |
 
 ## Project layout
 

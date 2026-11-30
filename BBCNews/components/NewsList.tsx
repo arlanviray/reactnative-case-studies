@@ -10,10 +10,8 @@ import {
 } from "react-native";
 import { Tabs } from "expo-router";
 import NewsCard from "./NewsCard";
+import { fetchFeed } from "@/helpers/feed";
 import type { Feed } from "@/types/feed";
-
-// BBC feeds are XML; rss2json returns them as JSON and works around CORS on web
-const RSS2JSON = "https://api.rss2json.com/v1/api.json";
 
 type Props = {
   feedUrl: string;
@@ -25,15 +23,8 @@ export default function NewsList({ feedUrl }: Props) {
   const [refreshing, setRefreshing] = useState(false);
 
   const loadFeed = useCallback(async () => {
-    const params = new URLSearchParams({ rss_url: feedUrl });
-    const apiKey = process.env.EXPO_PUBLIC_RSS2JSON_API_KEY;
-    if (apiKey) params.set("api_key", apiKey);
-
     try {
-      const response = await fetch(`${RSS2JSON}?${params}`);
-      const data: Feed = await response.json();
-      if (data.status !== "ok") throw new Error(data.message);
-      setFeed(data);
+      setFeed(await fetchFeed(feedUrl));
       setFailed(false);
     } catch (error) {
       console.warn(error);
