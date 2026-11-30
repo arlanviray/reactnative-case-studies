@@ -6,7 +6,7 @@ export default function NotFoundScreen() {
     <>
       <Stack.Screen options={{ title: "Oops!" }} />
       <View style={styles.container}>
-        <Text>This screen doesn't exist.</Text>
+        <Text>This screen doesn’t exist.</Text>
         <Link href="/" style={styles.link}>
           Go to home screen!
         </Link>

@@ -3,7 +3,7 @@ import {
   DrawerItemList,
   DrawerItem,
   type DrawerContentComponentProps,
-} from "@react-navigation/drawer";
+} from "expo-router/drawer";
 import { router, useSegments, type Href } from "expo-router";
 import dataDrawerItems from "@/data/dataDrawerItems";
 

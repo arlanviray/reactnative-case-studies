@@ -45,4 +45,4 @@ EXPO_PUBLIC_RSS2JSON_API_KEY=your-key
 - `types/`: the shape of the rss2json response
 - `__tests__/`: tests for feed loading and section routes
 
-Built with Expo SDK 52, Expo Router, React Native and TypeScript.
+Built with Expo SDK 58, Expo Router, React 19, React Native and TypeScript.

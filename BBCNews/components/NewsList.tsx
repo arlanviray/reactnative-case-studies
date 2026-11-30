@@ -33,8 +33,23 @@ export default function NewsList({ feedUrl }: Props) {
   }, [feedUrl]);
 
   useEffect(() => {
-    loadFeed();
-  }, [loadFeed]);
+    let cancelled = false;
+    fetchFeed(feedUrl).then(
+      (data) => {
+        if (cancelled) return;
+        setFeed(data);
+        setFailed(false);
+      },
+      (error) => {
+        console.warn(error);
+        if (!cancelled) setFailed(true);
+      }
+    );
+    // ignore a slow response if the screen changes feed or unmounts
+    return () => {
+      cancelled = true;
+    };
+  }, [feedUrl]);
 
   const onRefresh = async () => {
     setRefreshing(true);
@@ -47,7 +62,7 @@ export default function NewsList({ feedUrl }: Props) {
       <View style={styles.loadContainer}>
         {failed ? (
           <>
-            <Text>The news couldn't be loaded.</Text>
+            <Text>The news couldn’t be loaded.</Text>
             <Pressable onPress={loadFeed} style={styles.retryButton}>
               <Text style={styles.retryText}>Try again</Text>
             </Pressable>

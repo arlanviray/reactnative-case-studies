@@ -5,7 +5,7 @@ import {
   ImageBackground,
   Pressable,
 } from "react-native";
-import { DrawerActions } from "@react-navigation/native";
+import { DrawerActions } from "expo-router/react-navigation";
 import { useNavigation } from "expo-router";
 
 export default function Home() {

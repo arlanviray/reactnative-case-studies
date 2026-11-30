@@ -18,7 +18,7 @@ export default function ModalHint({ children, isVisible, closeModal }: Props) {
       <View style={styles.container}>
         <View style={styles.closeButton}>
           <Pressable onPress={closeModal}>
-            <AntDesign name="closecircleo" color="#FFF" size={30} />
+            <AntDesign name="close-circle" color="#FFF" size={30} />
           </Pressable>
         </View>
         <Text style={styles.text}>{children}</Text>
