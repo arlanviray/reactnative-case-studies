@@ -1,50 +1,43 @@
-# Welcome to your Expo app 👋
+# ClassicGames
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A React Native app with four classic games, built with Expo. A custom drawer switches between the games, and best scores are saved on the device with AsyncStorage.
 
-## Get started
+Demo: [reactnative.creativewiz.uk/?app=classicgames](https://reactnative.creativewiz.uk/?app=classicgames)
 
-1. Install dependencies
+## Games
 
-   ```bash
-   npm install
-   ```
+- **Hangman**: guess the word one letter at a time, with a hint after four misses
+- **Mastermind**: crack a four-colour code in ten turns, using black and white feedback pins
+- **Memory Game**: match pairs on Easy, Normal or Hard boards, with the best moves saved per level
+- **Word Scramble**: unscramble as many words as you can in 60 seconds, with your best score saved
 
-2. Start the app
+The app is portrait only: it shows a message in landscape.
 
-   ```bash
-    npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Run it
 
 ```bash
-npm run reset-project
+npm install
+npx expo start
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Then open it in [Expo Go](https://expo.dev/go), an emulator or the browser.
 
-## Learn more
+## Scripts
 
-To learn more about developing your project with Expo, look at the following resources:
+| Command             | What it does                             |
+| ------------------- | ---------------------------------------- |
+| `npm start`         | Starts the Expo dev server               |
+| `npm test`          | Runs the Jest tests (Mastermind scoring) |
+| `npm run lint`      | Lints with Expo's ESLint config          |
+| `npm run typecheck` | Type-checks with TypeScript              |
+| `npm run format`    | Formats with Prettier                    |
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Project layout
 
-## Join the community
+- `app/`: one folder per game, using Expo Router's file-based routing, plus the drawer layout
+- `components/`: each game's pieces (keyboard, colour picker, cards, modals) and the drawer
+- `data/`: words, hints, colours, memory cards and levels
+- `helpers/`: Mastermind scoring, shuffling, storage and the portrait-mode check
+- `__tests__/`: tests for the Mastermind scoring
 
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Built with Expo SDK 52, Expo Router, React Native Reanimated, React Native SVG and TypeScript.

@@ -1,25 +1,26 @@
 import { View, Text, StyleSheet, Pressable } from "react-native";
 
 type Props = {
-  corrects: any;
-  fails: any;
+  corrects: string[];
+  fails: string[];
   onClick: (letter: string) => void;
 };
 
 export default function Keyboard({ corrects, fails, onClick }: Props) {
   return (
     <View style={styles.container}>
-      {Array.from(Array(26)).map((_, index) => {
+      {Array.from({ length: 26 }, (_, index) => {
         const letter = String.fromCharCode(65 + index);
         const inactive = corrects.includes(letter) || fails.includes(letter);
 
         return (
           <Pressable
-            key={index}
+            key={letter}
+            accessibilityLabel={letter}
             disabled={inactive}
             onPress={() => onClick(letter)}
           >
-            <Text style={[styles.letter, inactive ? styles.inactive : ""]}>
+            <Text style={[styles.letter, inactive && styles.inactive]}>
               {letter}
             </Text>
           </Pressable>

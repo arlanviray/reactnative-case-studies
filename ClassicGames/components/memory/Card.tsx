@@ -4,10 +4,11 @@ import Animated, {
   useAnimatedStyle,
 } from "react-native-reanimated";
 import FontAwesome5 from "@expo/vector-icons/FontAwesome5";
+import type { MemoryCard } from "@/data/dataMemory";
 
 type Props = {
-  item: any;
-  selectedCards: (id: number) => void;
+  item: MemoryCard;
+  selectedCards: (card: MemoryCard) => void;
   toggled: boolean;
   stopFlip: boolean;
   tiles: number;

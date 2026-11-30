@@ -17,18 +17,17 @@ export default function TabLayout() {
         },
       }}
     >
-      {/* {START - Hiding a tab} */}
+      {/* "/" only redirects to /news, so it has no tab */}
       <Tabs.Screen name="index" options={{ href: null }} />
-      {/* {END - Hiding a tab} */}
 
       <Tabs.Screen
         name="news"
         options={{
-          href: "/news", // set initial url
+          href: "/news", // the tab always opens the section home
           title: "News",
           headerTitle: "BBC News",
           headerShown: true,
-          tabBarIcon: ({ color, focused }) => (
+          tabBarIcon: ({ color }) => (
             <MaterialIcons name="newspaper" size={24} color={color} />
           ),
         }}
@@ -38,7 +37,7 @@ export default function TabLayout() {
         options={{
           title: "Business",
           headerShown: true,
-          tabBarIcon: ({ color, focused }) => (
+          tabBarIcon: ({ color }) => (
             <MaterialIcons name="business" size={24} color={color} />
           ),
         }}
@@ -48,7 +47,7 @@ export default function TabLayout() {
         options={{
           title: "Tech",
           headerShown: true,
-          tabBarIcon: ({ color, focused }) => (
+          tabBarIcon: ({ color }) => (
             <MaterialIcons name="biotech" size={24} color={color} />
           ),
         }}
@@ -58,7 +57,7 @@ export default function TabLayout() {
         options={{
           title: "Health",
           headerShown: true,
-          tabBarIcon: ({ color, focused }) => (
+          tabBarIcon: ({ color }) => (
             <MaterialIcons name="health-and-safety" size={24} color={color} />
           ),
         }}
@@ -68,7 +67,7 @@ export default function TabLayout() {
         options={{
           title: "Science",
           headerShown: true,
-          tabBarIcon: ({ color, focused }) => (
+          tabBarIcon: ({ color }) => (
             <MaterialIcons name="science" size={24} color={color} />
           ),
         }}
@@ -76,11 +75,11 @@ export default function TabLayout() {
       <Tabs.Screen
         name="sport"
         options={{
-          href: "/sport", // set initial url
+          href: "/sport", // the tab always opens the section home
           title: "Sport",
           headerTitle: "BBC Sport",
           headerShown: true,
-          tabBarIcon: ({ color, focused }) => (
+          tabBarIcon: ({ color }) => (
             <MaterialIcons name="sports-football" size={24} color={color} />
           ),
         }}

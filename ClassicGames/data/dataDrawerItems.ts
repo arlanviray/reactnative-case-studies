@@ -1,4 +1,5 @@
-const dataDrawerItems = [
+/** Games listed in the drawer; url is the route folder under app/ */
+const dataDrawerItems: { label: string; url: string }[] = [
   {
     label: "Hangman",
     url: "hangman",

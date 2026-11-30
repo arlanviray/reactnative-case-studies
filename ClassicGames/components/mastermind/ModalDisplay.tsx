@@ -20,7 +20,7 @@ export default function ModalDisplay({
       animationType="slide"
       transparent={true}
       visible={isVisible}
-      onRequestClose={() => closeModal}
+      onRequestClose={closeModal}
     >
       {gameOver ? (
         <View style={styles.containerGameOver}>
@@ -49,13 +49,13 @@ export default function ModalDisplay({
             </Pressable>
           </View>
 
-          <Text style={[styles.text, , styles.colorWhite]}>
+          <Text style={[styles.text, styles.colorWhite]}>
             Try to guess the pattern, in both order and color, within ten turns.
             Black pins represent the correct colored pin, in the correct place.
             White pins mean you have the correct colored pin, in the wrong
             place.
           </Text>
-          <Text style={[styles.text, , styles.colorWhite]}>Good Luck!</Text>
+          <Text style={[styles.text, styles.colorWhite]}>Good Luck!</Text>
         </View>
       )}
     </Modal>

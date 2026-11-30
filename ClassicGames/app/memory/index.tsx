@@ -1,44 +1,44 @@
-import { useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { View, Text, StyleSheet, Pressable } from "react-native";
-import { useNavigation } from "@react-navigation/native";
-import { getItem } from "@/helpers/AsyncStorage";
-import { AsyncStorageKey, GameLevels } from "../../data/dataMemory";
+import { router, useFocusEffect } from "expo-router";
+import { getItem } from "@/helpers/storage";
+import { AsyncStorageKey, GameLevels, type BestMoves } from "@/data/dataMemory";
 
-export default function index() {
-  const navigation = useNavigation<any>();
-  const [bestRecordedMoves, setBestRecordedMoves] = useState<any>(null);
+export default function MemoryLevels() {
+  const [bestRecordedMoves, setBestRecordedMoves] = useState<BestMoves | null>(
+    null
+  );
 
-  useEffect(() => {
-    const getItemFromStorage = async () => {
-      const items = await getItem(AsyncStorageKey);
-      setBestRecordedMoves(items);
-    };
-
-    getItemFromStorage();
-  }, []);
+  // reload on focus, so a new record shows after returning from a game
+  useFocusEffect(
+    useCallback(() => {
+      getItem<BestMoves>(AsyncStorageKey).then(setBestRecordedMoves);
+    }, [])
+  );
 
   return (
-    <>
-      <View style={styles.container}>
-        {GameLevels.map(({ level }, index) => (
-          <Pressable
-            key={index}
-            onPress={() =>
-              navigation.navigate("game", { level: level.toLowerCase() })
-            }
-            style={styles.buttonContainer}
-          >
-            <Text style={[styles.center, styles.bigText]}>{level}</Text>
+    <View style={styles.container}>
+      {GameLevels.map(({ level }, index) => (
+        <Pressable
+          key={level}
+          onPress={() =>
+            router.push({
+              pathname: "/memory/game",
+              params: { level: level.toLowerCase() },
+            })
+          }
+          style={styles.buttonContainer}
+        >
+          <Text style={[styles.center, styles.bigText]}>{level}</Text>
 
-            {bestRecordedMoves && bestRecordedMoves[index].moves > 0 && (
-              <Text style={[styles.center, styles.smallText]}>
-                BEST RECORDED MOVES: {bestRecordedMoves[index].moves}
-              </Text>
-            )}
-          </Pressable>
-        ))}
-      </View>
-    </>
+          {(bestRecordedMoves?.[index]?.moves ?? 0) > 0 && (
+            <Text style={[styles.center, styles.smallText]}>
+              BEST RECORDED MOVES: {bestRecordedMoves?.[index].moves}
+            </Text>
+          )}
+        </Pressable>
+      ))}
+    </View>
   );
 }
 

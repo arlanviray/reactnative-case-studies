@@ -9,7 +9,7 @@ type Props = {
   stroke?: string;
 };
 
-export const LineProps = ({ x1, y1, x2, y2, stroke = "black" }: Props) => (
+const LineProps = ({ x1, y1, x2, y2, stroke = "black" }: Props) => (
   <Line
     fill="transparent"
     stroke={stroke}
@@ -22,7 +22,7 @@ export const LineProps = ({ x1, y1, x2, y2, stroke = "black" }: Props) => (
   />
 );
 
-export default function ProgressParts({ fails }: any) {
+export default function ProgressParts({ fails }: { fails: string[] }) {
   const setColor = (id: number) => {
     return fails.length >= id ? "#000" : "#E0E0E0";
   };

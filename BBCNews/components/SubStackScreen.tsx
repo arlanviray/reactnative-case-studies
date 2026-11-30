@@ -1,26 +1,20 @@
 import { Stack } from "expo-router";
+import { toSlug } from "@/helpers/slug";
 
 type Props = {
-  navigations: string[];
+  /** Section labels; the first one is the section's home page */
+  sections: string[];
 };
 
-export default function SubStackScreen({ navigations }: Props) {
+export default function SubStackScreen({ sections }: Props) {
   return (
-    <Stack>
-      {navigations.map((navigation, index) => {
-        const navValue = navigation
-          .replaceAll(" ", "-")
-          .replace("&", "and")
-          .toLocaleLowerCase();
-
-        return (
-          <Stack.Screen
-            name={navValue === "home" ? "index" : navValue}
-            options={{ headerShown: false, headerLeft: () => <></> }}
-            key={index}
-          />
-        );
-      })}
+    <Stack screenOptions={{ headerShown: false }}>
+      {sections.map((label, index) => (
+        <Stack.Screen
+          key={label}
+          name={index === 0 ? "index" : toSlug(label)}
+        />
+      ))}
     </Stack>
   );
 }

@@ -1,50 +1,48 @@
-# Welcome to your Expo app 👋
+# BBC News reader
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A React Native news reader built with Expo. It loads the BBC's RSS feeds, converts the XML to JSON with the [rss2json](https://rss2json.com/) API, and shows the stories as cards that open the full article in the browser.
 
-## Get started
+Demo: [reactnative.creativewiz.uk/?app=bbcnews](https://reactnative.creativewiz.uk/?app=bbcnews)
 
-1. Install dependencies
+## Features
 
-   ```bash
-   npm install
-   ```
+- Tabs for News, Business, Tech, Health, Science and Sport
+- News and Sport have their own sections (UK, Africa, Football, Tennis and so on)
+- Pull to refresh, and a retry button if a feed can't be loaded
+- Portrait only: the app shows a message in landscape
 
-2. Start the app
-
-   ```bash
-    npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Run it
 
 ```bash
-npm run reset-project
+npm install
+npx expo start
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Then open it in [Expo Go](https://expo.dev/go), an emulator or the browser.
 
-## Learn more
+The app works without an API key, using rss2json's free tier. To use your own key, add it to `.env.local`:
 
-To learn more about developing your project with Expo, look at the following resources:
+```bash
+EXPO_PUBLIC_RSS2JSON_API_KEY=your-key
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Scripts
 
-## Join the community
+| Command             | What it does                                          |
+| ------------------- | ----------------------------------------------------- |
+| `npm start`         | Starts the Expo dev server                            |
+| `npm test`          | Runs the Jest tests (feed loading and section routes) |
+| `npm run lint`      | Lints with Expo's ESLint config                       |
+| `npm run typecheck` | Type-checks with TypeScript                           |
+| `npm run format`    | Formats with Prettier                                 |
 
-Join our community of developers creating universal apps.
+## Project layout
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- `app/`: screens, using Expo Router's file-based routing. Each section is a small file that passes its feed URL to `NewsList`.
+- `components/`: the news list and card, and the section navigation for News and Sport
+- `data/`: the section names for the News and Sport tabs
+- `helpers/`: feed loading, the portrait-mode check and route names
+- `types/`: the shape of the rss2json response
+- `__tests__/`: tests for feed loading and section routes
+
+Built with Expo SDK 52, Expo Router, React Native and TypeScript.

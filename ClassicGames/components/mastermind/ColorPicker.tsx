@@ -14,9 +14,13 @@ export default function ColorPicker({ colorVariations, onColorPicked }: Props) {
       </View>
 
       <View style={styles.colorPickerItems}>
-        {colorVariations.map((color, index) => {
+        {colorVariations.map((color) => {
           return (
-            <Pressable key={index} onPress={() => onColorPicked(color)}>
+            <Pressable
+              key={color}
+              accessibilityLabel={color}
+              onPress={() => onColorPicked(color)}
+            >
               <View
                 style={[styles.colorPickerItem, { backgroundColor: color }]}
               ></View>

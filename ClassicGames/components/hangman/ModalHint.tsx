@@ -13,7 +13,7 @@ export default function ModalHint({ children, isVisible, closeModal }: Props) {
       animationType="slide"
       transparent={true}
       visible={isVisible}
-      onRequestClose={() => closeModal}
+      onRequestClose={closeModal}
     >
       <View style={styles.container}>
         <View style={styles.closeButton}>

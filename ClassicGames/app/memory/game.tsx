@@ -1,69 +1,58 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   View,
   Text,
   StyleSheet,
   Pressable,
   ScrollView,
-  Dimensions,
+  useWindowDimensions,
 } from "react-native";
-import { useGlobalSearchParams, useNavigation } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import Entypo from "@expo/vector-icons/Entypo";
-import { setItem, getItem } from "@/helpers/AsyncStorage";
-import DATA, { AsyncStorageKey, GameLevels } from "@/data/dataMemory";
-import Card from "./components/Card";
+import { setItem, getItem } from "@/helpers/storage";
+import { shuffle } from "@/helpers/random";
+import DATA, {
+  AsyncStorageKey,
+  GameLevels,
+  type BestMoves,
+  type MemoryCard,
+} from "@/data/dataMemory";
+import Card from "@/components/memory/Card";
 
-const { height } = Dimensions.get("window");
+export default function MemoryGame() {
+  const { level = "" } = useLocalSearchParams<{ level?: string }>();
+  // tiles is the number of pairs on the board
+  const tiles = (
+    GameLevels.find((item) => item.level.toLowerCase() === level) ??
+    GameLevels[0]
+  ).tiles;
 
-export default function index() {
-  const navigation = useNavigation<any>();
-  const urlParam = useGlobalSearchParams();
-  const getLevel = GameLevels.filter(
-    (item: { level: string }) => item.level.toLowerCase() === urlParam.level
-  );
-  const numberOfTiles = getLevel[0]?.tiles;
+  const [cardsArray, setCardsArray] = useState<MemoryCard[]>([]);
+  const [firstCard, setFirstCard] = useState<MemoryCard | null>(null);
+  const [secondCard, setSecondCard] = useState<MemoryCard | null>(null);
+  const [stopFlip, setStopFlip] = useState(false);
+  const [moveWon, setMoveWon] = useState(0);
+  const [moves, setMoves] = useState(0);
+  const [newRecord, setNewRecord] = useState(false);
+  const dealTimer = useRef<ReturnType<typeof setTimeout>>();
 
-  const [cardsArray, setCardsArray] = useState<
-    { name: string; image: string; matched: boolean }[]
-  >([]);
-  const [firstCard, setFirstCard] = useState<any>(null);
-  const [secondCard, setSecondCard] = useState<any>(null);
-  const [stopFlip, setStopFlip] = useState<boolean>(false);
-  const [moveWon, setMoveWon] = useState<number>(0);
-  const [moves, setMoves] = useState<number>(0);
-  const [tiles, setTiles] = useState<number>(0);
-  const [newRecord, setNewRecord] = useState<boolean>(false);
+  // only let the board scroll when it's taller than the screen
+  const { height } = useWindowDimensions();
+  const [contentHeight, setContentHeight] = useState(0);
+  const scrollEnabled = contentHeight > height;
 
-  // enable ScrollView based on the content size
-  const [screenHeight, setScreenHeight] = useState<number>(0);
-  const onContentSizeChange = (contentWidth: any, contentHeight: any) => {
-    setScreenHeight(contentHeight);
-  };
-  const scrollEnabled = screenHeight > height;
-
-  // #
-  // actual game logic
-  // #
-  const newGame = () => {
+  const newGame = useCallback(() => {
+    // clear the board first, so every card is dealt face down
     setCardsArray([]);
-    setTiles(numberOfTiles);
-
-    setTimeout(() => {
-      // randomise data array
-      const randomItems = DATA.sort(() => 0.5 - Math.random());
-      // get x number of items in array
-      const selectedItems = randomItems.slice(0, tiles);
-      // clone and merge array
-      const mergedItems = [...selectedItems, ...selectedItems];
-      // add unique id from each item
-      const cardItems = mergedItems.map((card, index) => ({
+    clearTimeout(dealTimer.current);
+    dealTimer.current = setTimeout(() => {
+      const picked = shuffle(DATA).slice(0, tiles);
+      const cards = shuffle([...picked, ...picked]).map((item, index) => ({
+        ...item,
         id: index + 1,
-        ...card,
+        matched: false,
       }));
-
-      // randomise final card items
-      setCardsArray(cardItems.sort(() => 0.5 - Math.random()));
-      // reset
+      setCardsArray(cards);
       setFirstCard(null);
       setSecondCard(null);
       setStopFlip(false);
@@ -71,111 +60,75 @@ export default function index() {
       setMoves(0);
       setNewRecord(false);
     }, 1000);
-  };
+  }, [tiles]);
 
-  // this function helps in storing the firstCard and secondCard value
-  const onSelectedCards = (item: any) => {
-    // console.log("onSelectedCards", item);
-    if (firstCard !== null && firstCard.id !== item.id) {
-      setSecondCard(item);
+  useEffect(() => {
+    newGame();
+    return () => clearTimeout(dealTimer.current);
+  }, [newGame]);
+
+  const onSelectedCards = (card: MemoryCard) => {
+    // ignore cards that are already face up
+    if (card.matched || card.id === firstCard?.id) return;
+
+    if (firstCard) {
+      setSecondCard(card);
     } else {
-      setFirstCard(item);
+      setFirstCard(card);
     }
   };
 
-  // after the selected images have been checked for equivalency we empty the firstCard and secondCard component
-  const removeSelection = () => {
+  const removeSelection = useCallback(() => {
     setFirstCard(null);
     setSecondCard(null);
     setStopFlip(false);
-    setMoves((prevValue) => prevValue + 1);
-  };
-
-  // init game
-  useEffect(() => {
-    console.log("Init MemoryGame");
-    newGame();
-  }, [tiles]);
-
-  // if two have been selected then we check if the images are same or not,
-  // if they are same then we stop the flipping ability
-  // else we turn them back
-  useEffect(() => {
-    if (firstCard && secondCard) {
-      setStopFlip(true);
-
-      if (firstCard.name === secondCard.name) {
-        setCardsArray((prevArray) => {
-          return prevArray.map((unit) => {
-            if (unit.name === firstCard.name) {
-              return { ...unit, matched: true };
-            } else {
-              return unit;
-            }
-          });
-        });
-        setMoveWon((prevVal) => prevVal + 1);
-        removeSelection();
-      } else {
-        setTimeout(() => {
-          removeSelection();
-        }, 1000);
-      }
-    }
-  }, [firstCard, secondCard]);
-
-  // set async storage for all levels
-  // set initial storage key and values to be update
-  useEffect(() => {
-    const initStorage = async () => {
-      let data: any = [];
-      GameLevels.map((obj) => data.push({ level: obj.level, moves: 0 }));
-
-      const recordedMoves = await getItem(AsyncStorageKey);
-      if (!recordedMoves) {
-        await setItem(AsyncStorageKey, data);
-      }
-    };
-
-    initStorage();
+    setMoves((prev) => prev + 1);
   }, []);
 
-  // set move won
-  // update storage base from the level value
+  // with two cards face up, keep them if they match, otherwise turn them back
   useEffect(() => {
-    if (moveWon && moveWon === tiles) {
-      const setItemToStorage = async () => {
-        const recordedMoves = await getItem(AsyncStorageKey);
+    if (!firstCard || !secondCard) return;
+    setStopFlip(true);
 
-        const getCurrentLevel = recordedMoves.filter(
-          (objVal: { level: string }) =>
-            objVal.level.toLowerCase() === urlParam.level
-        );
-        const getCurrentMoves = getCurrentLevel[0]?.moves;
-
-        // only set to storage on conditions are met
-        const updateRecordedMoves = recordedMoves.map(
-          (objVal: { level: string; moves: number }) =>
-            objVal.level.toLowerCase() === urlParam.level
-              ? { level: objVal.level, moves: moves }
-              : objVal
-        );
-
-        if (getCurrentMoves === 0) {
-          // current storage value is zero
-          await setItem(AsyncStorageKey, updateRecordedMoves);
-        } else if (moves < getCurrentMoves) {
-          // has new best recorded moves less than the previous one
-          await setItem(AsyncStorageKey, updateRecordedMoves);
-          setNewRecord(true);
-        }
-      };
-
-      setItemToStorage();
+    if (firstCard.name === secondCard.name) {
+      setCardsArray((cards) =>
+        cards.map((card) =>
+          card.name === firstCard.name ? { ...card, matched: true } : card
+        )
+      );
+      setMoveWon((prev) => prev + 1);
+      removeSelection();
+    } else {
+      const timer = setTimeout(removeSelection, 1000);
+      return () => clearTimeout(timer);
     }
-  }, [moveWon]);
+  }, [firstCard, secondCard, removeSelection]);
 
-  // console.log(cardsArray);
+  // when the board is cleared, save the moves if they beat the level's best
+  useEffect(() => {
+    if (moveWon === 0 || moveWon !== tiles) return;
+
+    const saveBestMoves = async () => {
+      const records =
+        (await getItem<BestMoves>(AsyncStorageKey)) ??
+        GameLevels.map((item) => ({ level: item.level, moves: 0 }));
+      const current = records.find(
+        (record) => record.level.toLowerCase() === level
+      );
+      if (!current || (current.moves > 0 && moves >= current.moves)) return;
+
+      await setItem(
+        AsyncStorageKey,
+        records.map((record) =>
+          record === current ? { ...record, moves } : record
+        )
+      );
+      // the first finish of a level sets the record without the fanfare
+      if (current.moves > 0) setNewRecord(true);
+    };
+
+    saveBestMoves();
+  }, [moveWon, tiles, level, moves]);
 
   return (
     <>
@@ -209,7 +162,7 @@ export default function index() {
               </Pressable>
 
               <Pressable
-                onPress={() => navigation.navigate("index")}
+                onPress={() => router.navigate("/memory")}
                 style={styles.button}
               >
                 <Text style={styles.buttonText}>Try different level</Text>
@@ -219,7 +172,7 @@ export default function index() {
             <ScrollView
               style={{ flex: 1 }}
               scrollEnabled={scrollEnabled}
-              onContentSizeChange={onContentSizeChange}
+              onContentSizeChange={(_, h) => setContentHeight(h)}
             >
               <View style={styles.marginVertical}>
                 <Text style={styles.center}>
@@ -228,15 +181,15 @@ export default function index() {
               </View>
               <View style={styles.cardsContainer}>
                 <View style={styles.cards}>
-                  {cardsArray.map((item, index) => (
+                  {cardsArray.map((item) => (
                     <Card
-                      key={index}
+                      key={item.id}
                       item={item}
                       selectedCards={onSelectedCards}
                       toggled={
-                        item === firstCard ||
-                        item === secondCard ||
-                        item.matched === true
+                        item.id === firstCard?.id ||
+                        item.id === secondCard?.id ||
+                        item.matched
                       }
                       stopFlip={stopFlip}
                       tiles={tiles}

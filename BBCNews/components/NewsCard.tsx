@@ -1,9 +1,10 @@
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import * as WebBrowser from "expo-web-browser";
 import Ionicons from "@expo/vector-icons/Ionicons";
+import type { FeedItem } from "@/types/feed";
 
 type Props = {
-  item: any;
+  item: FeedItem;
 };
 
 export default function NewsCard({ item }: Props) {
@@ -12,13 +13,16 @@ export default function NewsCard({ item }: Props) {
 
   return (
     <View style={styles.container}>
-      <View style={styles.imageContainer}>
-        <Image source={{ uri: thumbnail }} style={styles.image} />
-      </View>
+      {thumbnail ? (
+        <View style={styles.imageContainer}>
+          <Image source={{ uri: thumbnail }} style={styles.image} />
+        </View>
+      ) : null}
       <Text style={styles.title}>{title}</Text>
       <Text>{description}</Text>
       <View style={styles.bottomContainer}>
         <Pressable
+          accessibilityRole="link"
           style={styles.button}
           onPress={() => WebBrowser.openBrowserAsync(link)}
         >

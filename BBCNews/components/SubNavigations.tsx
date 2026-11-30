@@ -1,76 +1,47 @@
+import { useEffect } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import {
-  Link,
-  router,
-  useFocusEffect,
-  useNavigation,
-  useSegments,
-} from "expo-router";
+import { router, useNavigation, useSegments, type Href } from "expo-router";
+import { toSlug } from "@/helpers/slug";
 
 type Props = {
-  navigations: string[];
-  bgcolor: string;
-  urlId: number;
-  onPress: (id: number) => void;
+  /** Section labels; the first one is the section's home page */
+  sections: string[];
+  backgroundColor: string;
 };
 
-export default function SubNavigations({
-  navigations,
-  bgcolor,
-  urlId,
-  onPress,
-}: Props) {
+export default function SubNavigations({ sections, backgroundColor }: Props) {
   const navigation = useNavigation();
-  const [first, urlParent, urlChild] = useSegments();
+  // e.g. ["(tabs)", "news", "africa"]; there is no child on the home page
+  const [, parent = "", child] = useSegments() as string[];
+  const active = sections.find((label) => toSlug(label) === child);
 
-  const urlParentTitle = `BBC ${urlParent
-    ?.charAt(0)
-    .toLocaleUpperCase()}${urlParent?.slice(1)}`;
-
-  const urlChildTitle =
-    urlChild !== undefined ? ` - ${navigations[urlId]}` : "";
-
-  useFocusEffect(() => {
+  const title = `BBC ${parent.charAt(0).toUpperCase()}${parent.slice(1)}`;
+  useEffect(() => {
     navigation.setOptions({
-      headerTitle: `${urlParentTitle}${urlChildTitle}`,
+      headerTitle: active ? `${title} - ${active}` : title,
     });
-  });
-
-  // console.log(urlParent, urlChild, "urlId:", urlId);
+  }, [navigation, title, active]);
 
   return (
-    <View style={[styles.container, { backgroundColor: bgcolor }]}>
-      {navigations.map((page, index) => {
-        const urlChildValue = page
-          .replaceAll(" ", "-")
-          .replace("&", "and")
-          .toLocaleLowerCase();
-
-        const url: any =
-          index === 0
-            ? `/${urlParent}`
-            : `/${urlParent}/${urlChildValue}?id=${index}`;
-
-        const activeButton =
-          (index === 0 && urlChild === undefined) || urlChild === urlChildValue
-            ? { backgroundColor: "black" }
-            : {};
-        const activeText =
-          (index === 0 && urlChild === undefined) || urlChild === urlChildValue
-            ? { color: "white" }
-            : {};
+    <View style={[styles.container, { backgroundColor }]}>
+      {sections.map((label, index) => {
+        const isHome = index === 0;
+        const href = (
+          isHome ? `/${parent}` : `/${parent}/${toSlug(label)}`
+        ) as Href;
+        const isActive = isHome ? child === undefined : label === active;
 
         return (
           <Pressable
-            key={index}
-            onPress={() => {
-              router.push(url);
-              onPress(index);
-            }}
-            style={[styles.button, activeButton]}
+            key={label}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: isActive }}
+            onPress={() => router.push(href)}
+            style={[styles.button, isActive && styles.activeButton]}
           >
-            {/* <Link href={url} key={index} style={[styles.button, activeButton]}></Link> */}
-            <Text style={[styles.text, activeText]}>{page}</Text>
+            <Text style={[styles.text, isActive && styles.activeText]}>
+              {label}
+            </Text>
           </Pressable>
         );
       })}
@@ -93,7 +64,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 6,
   },
+  activeButton: {
+    backgroundColor: "black",
+  },
   text: {
     fontSize: 11,
+  },
+  activeText: {
+    color: "white",
   },
 });
