@@ -54,5 +54,9 @@
     "prettier": "^3.10.1",
     "typescript": "~6.0.3"
   },
-  "private": true
+  "private": true,
+  "overrides": {
+    "minimatch@9 || 10 || 11": "^11.0.10",
+    "glob@13": "^14.0.6"
+  }
 }
